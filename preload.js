@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('memesisAPI', {
   loginMicrosoft: () => ipcRenderer.invoke('memesis:login-microsoft'),
+  loginOffline: (username) => ipcRenderer.invoke('memesis:login-offline', username),
   launchGame: () => ipcRenderer.invoke('memesis:launch-game'),
   onStatus: (callback) => {
     if (typeof callback !== 'function') return () => {};
