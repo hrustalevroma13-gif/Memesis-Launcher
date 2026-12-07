@@ -108,7 +108,11 @@ ipcMain.handle('memesis:launch-game', async () => {
 
     launcher.on('launch_download', data => {
       const total = data && data.total ? data.total.amount : 0;
-      const downloaded = data && data.downloaded ? data.downloaded.amount : 0;
+      sendStatus(total > 0 ? `Подготовлено файлов к загрузке: ${total}` : 'Подготавливаем файлы Minecraft…');
+    });
+    launcher.on('download_progress', data => {
+      const total = data && data.total ? data.total.size : 0;
+      const downloaded = data && data.downloaded ? data.downloaded.size : 0;
       const progress = total > 0 ? Math.min(100, Math.round(downloaded / total * 100)) : null;
       sendStatus('Скачиваем файлы Minecraft…', 'info', progress);
     });
@@ -133,8 +137,11 @@ ipcMain.handle('memesis:launch-game', async () => {
       sendStatus('Minecraft завершился с ошибкой. Проверь журналы игры.', 'error');
     });
 
-    await launcher.launch();
-    sendStatus('Команда запуска передана Minecraft.', 'success', 100);
+    launcher.launch().catch(error => {
+      isLaunching = false;
+      const message = error && error.message ? error.message : 'Не удалось запустить Minecraft.';
+      sendStatus(message, 'error');
+    });
     return { success: true };
   } catch (error) {
     isLaunching = false;
