@@ -1,0 +1,30 @@
+
+{
+  "name": "memesis-launcher",
+  "version": "1.0.0",
+  "description": "Memesis Minecraft Launcher",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.memesis.launcher",
+    "productName": "Memesis",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html"
+    ],
+    "win": {
+      "target": "portable",
+      "artifactName": "Memesis.exe"
+    }
+  }
+}
