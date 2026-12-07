@@ -63,9 +63,14 @@ select,input{background:#111b14;color:white;border:1px solid #304a36;border-radi
 <div class="hero">
 <div>
 <h2>MEMESIS CLIENT</h2><p>Версия Minecraft 1.21.1 · Fabric</p>
-<button class="secondary" id="homeLogin">Войти через Microsoft</button><br>
+<button class="secondary" id="homeLogin">Войти через Microsoft · лицензия</button>
+<div style="max-width:330px;margin-top:12px">
+  <label for="offlineUsername">Обычный вход без лицензии</label>
+  <input id="offlineUsername" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Игровой ник (3–16 символов)">
+  <button class="secondary" id="offlineLogin" style="width:100%">Продолжить по нику</button>
+</div>
 <button class="play" id="playButton" disabled>▶ ИГРАТЬ</button>
-<div class="auth-state" id="homeAuthState">Для запуска сначала войди в лицензионный аккаунт Microsoft.</div>
+<div class="auth-state" id="homeAuthState">Выбери Microsoft для лицензионного входа или введи ник для offline-режима.</div>
 <div class="progress" id="progressWrap" hidden><div id="progressBar"></div></div>
 </div>
 <div class="bigM">M</div>
@@ -81,12 +86,16 @@ select,input{background:#111b14;color:white;border:1px solid #304a36;border-radi
 <h1>Профиль</h1><p class="sub">Подключение игрового аккаунта</p>
 <div class="card auth-card">
 <h3>Лицензионный аккаунт Minecraft</h3>
-<p>Вход выполняется в отдельном защищённом окне Microsoft. Memesis не просит у тебя пароль Microsoft и не сохраняет его.</p>
+<p>Вход выполняется в защищённом окне Microsoft. Memesis не просит пароль Microsoft и не сохраняет его.</p>
 <button class="play" id="profileLogin">Войти через Microsoft</button>
 <div class="auth-state" id="profileAuthState">Аккаунт не подключён.</div>
 </div>
-<div class="note">Пароль от игрового сервера вводится уже внутри Minecraft — в чате сервера по его инструкции (например, командами /register или /login). Не вводи пароль сервера в Memesis.</div>
-<div class="note">Публичная сборка Memesis использует официальную авторизацию Microsoft. Оффлайн-ник без проверки лицензии не включён в эту сборку.</div>
+<div class="card auth-card" style="margin-top:16px">
+<h3>Обычный вход по нику</h3>
+<p>Без регистрации в Memesis и без пароля лаунчера. Введи игровой ник на главной странице и нажми «Продолжить по нику».</p>
+</div>
+<div class="note">Пароль от игрового сервера вводится уже внутри Minecraft — в чате сервера по его инструкции (например, /register или /login). Memesis не запрашивает и не сохраняет этот пароль.</div>
+<div class="note">Offline-вход работает только на серверах, которые разрешают вход без проверки Microsoft (offline-mode). На лицензионных серверах используй Microsoft-вход.</div>
 </section>
 
 <section id="versions" class="page">
@@ -121,6 +130,8 @@ const topStatus = document.getElementById('topStatus');
 const homeAuthState = document.getElementById('homeAuthState');
 const profileAuthState = document.getElementById('profileAuthState');
 const gameState = document.getElementById('gameState');
+const offlineUsername = document.getElementById('offlineUsername');
+const offlineLoginButton = document.getElementById('offlineLogin');
 const progressWrap = document.getElementById('progressWrap');
 const progressBar = document.getElementById('progressBar');
 
@@ -150,6 +161,32 @@ async function loginMicrosoft(){
 }
 
 document.getElementById('homeLogin').addEventListener('click', loginMicrosoft);
+
+async function loginOffline(){
+  const username = offlineUsername.value.trim();
+  topStatus.textContent = '● Проверяем игровой ник…';
+  homeAuthState.textContent = 'Подготавливаем offline-профиль…';
+  offlineLoginButton.disabled = true;
+  const result = await window.memesisAPI.loginOffline(username);
+  offlineLoginButton.disabled = false;
+  if(result && result.success){
+    signedIn = true;
+    playButton.disabled = false;
+    const label = 'Выбран offline-профиль: ' + result.name;
+    homeAuthState.textContent = label;
+    profileAuthState.textContent = label;
+    topStatus.textContent = '● Offline-профиль готов';
+    gameState.textContent = 'Готов к запуску (offline)';
+  } else {
+    const message = result && result.error ? result.error : 'Не удалось выбрать этот ник.';
+    homeAuthState.textContent = message;
+    topStatus.textContent = '● Проверь игровой ник';
+  }
+}
+offlineLoginButton.addEventListener('click', loginOffline);
+offlineUsername.addEventListener('keydown', event => {
+  if(event.key === 'Enter') loginOffline();
+});
 document.getElementById('profileLogin').addEventListener('click', loginMicrosoft);
 
 playButton.addEventListener('click', async()=>{
