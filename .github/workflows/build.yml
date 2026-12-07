@@ -1,10 +1,12 @@
-
 name: Build Memesis for Windows
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -22,11 +24,25 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Check dependencies for known vulnerabilities
+        run: npm audit --audit-level=high
+
       - name: Build Memesis EXE
         run: npm run build
 
-      - name: Upload Memesis EXE
+      - name: Create SHA-256 checksum
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist -Filter *.exe
+          if (-not $exe) { throw "Build did not produce an EXE file." }
+          Get-FileHash $exe.FullName -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash)  $($_.Path | Split-Path -Leaf)" } |
+            Set-Content dist/SHA256SUMS.txt
+
+      - name: Upload Memesis EXE and checksum
         uses: actions/upload-artifact@v4
         with:
           name: Memesis-Windows
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            dist/SHA256SUMS.txt
