@@ -11,7 +11,7 @@
     "eml-lib": "^2.7.4"
   },
   "devDependencies": {
-    "electron": "^39.2.7",
+    "electron": "45.6.1",
     "electron-builder": "^26.0.12"
   },
   "build": {
