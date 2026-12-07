@@ -1,12 +1,14 @@
-
 {
   "name": "memesis-launcher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Memesis Minecraft Launcher",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "eml-lib": "^2.7.4"
   },
   "devDependencies": {
     "electron": "^39.2.7",
@@ -20,6 +22,7 @@
     },
     "files": [
       "main.js",
+      "preload.js",
       "index.html",
       "assets/icon.ico"
     ],
