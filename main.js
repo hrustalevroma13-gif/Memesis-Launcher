@@ -3,6 +3,7 @@ const path = require('node:path');
 
 let mainWindow;
 let account = null;
+let accountType = null;
 let isLaunching = false;
 let launcherModule = null;
 
@@ -40,7 +41,7 @@ function createWindow() {
 }
 
 ipcMain.handle('memesis:login-microsoft', async () => {
-  if (account) {
+  if (accountType === 'microsoft' && account) {
     return { success: true, name: account.name || 'Microsoft аккаунт' };
   }
 
@@ -55,6 +56,7 @@ ipcMain.handle('memesis:login-microsoft', async () => {
     }
 
     account = signedInAccount;
+    accountType = 'microsoft';
     const name = account.name || account.username || 'Microsoft аккаунт';
     sendStatus(`Вход выполнен: ${name}`, 'success');
     return { success: true, name };
@@ -65,9 +67,34 @@ ipcMain.handle('memesis:login-microsoft', async () => {
   }
 });
 
+
+ipcMain.handle('memesis:login-offline', async (_event, rawUsername) => {
+  const username = typeof rawUsername === 'string' ? rawUsername.trim() : '';
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) {
+    return { success: false, error: 'Ник должен содержать 3–16 символов: латинские буквы, цифры или подчёркивание.' };
+  }
+  if (isLaunching) {
+    return { success: false, error: 'Дождись завершения текущего запуска Minecraft.' };
+  }
+
+  try {
+    const EMLLib = await getLauncherLibrary();
+    const offlineAccount = new EMLLib.CrackAuth().auth(username);
+    if (!offlineAccount) throw new Error('Не удалось создать offline-профиль.');
+    account = offlineAccount;
+    accountType = 'offline';
+    sendStatus(`Выбран offline-профиль: ${username}`, 'success');
+    return { success: true, name: username, mode: 'offline' };
+  } catch (error) {
+    const message = error && error.message ? error.message : 'Не удалось выбрать offline-профиль.';
+    sendStatus(message, 'error');
+    return { success: false, error: message };
+  }
+});
+
 ipcMain.handle('memesis:launch-game', async () => {
   if (!account) {
-    return { success: false, error: 'Сначала войди через Microsoft.' };
+    return { success: false, error: 'Сначала выбери способ входа: Microsoft или обычный вход по нику.' };
   }
   if (isLaunching) {
     return { success: false, error: 'Minecraft уже запускается.' };
