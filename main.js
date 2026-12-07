@@ -1,8 +1,26 @@
+const { app, BrowserWindow, ipcMain } = require('electron');
+const path = require('node:path');
 
-const { app, BrowserWindow } = require('electron');
+let mainWindow;
+let account = null;
+let isLaunching = false;
+let launcherModule = null;
+
+function sendStatus(message, kind = 'info', progress = null) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.webContents.send('memesis:status', { message, kind, progress });
+}
+
+async function getLauncherLibrary() {
+  if (!launcherModule) {
+    const imported = await import('eml-lib');
+    launcherModule = imported.default || imported;
+  }
+  return launcherModule;
+}
 
 function createWindow() {
-  const win = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 1100,
     height: 720,
     minWidth: 850,
@@ -11,26 +29,129 @@ function createWindow() {
     autoHideMenuBar: true,
     backgroundColor: '#080b09',
     webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      sandbox: true
     }
   });
 
-  win.loadFile('index.html');
+  mainWindow.loadFile('index.html');
 }
+
+ipcMain.handle('memesis:login-microsoft', async () => {
+  if (account) {
+    return { success: true, name: account.name || 'Microsoft аккаунт' };
+  }
+
+  try {
+    sendStatus('Открываем безопасное окно Microsoft…');
+    const EMLLib = await getLauncherLibrary();
+    const auth = new EMLLib.MicrosoftAuth(mainWindow);
+    const signedInAccount = await auth.auth();
+
+    if (!signedInAccount) {
+      throw new Error('Microsoft не вернул данные аккаунта.');
+    }
+
+    account = signedInAccount;
+    const name = account.name || account.username || 'Microsoft аккаунт';
+    sendStatus(`Вход выполнен: ${name}`, 'success');
+    return { success: true, name };
+  } catch (error) {
+    const message = error && error.message ? error.message : 'Не удалось войти через Microsoft.';
+    sendStatus(message, 'error');
+    return { success: false, error: message };
+  }
+});
+
+ipcMain.handle('memesis:launch-game', async () => {
+  if (!account) {
+    return { success: false, error: 'Сначала войди через Microsoft.' };
+  }
+  if (isLaunching) {
+    return { success: false, error: 'Minecraft уже запускается.' };
+  }
+
+  isLaunching = true;
+  try {
+    sendStatus('Подготавливаем Minecraft 1.21.1 и Fabric…');
+    const EMLLib = await getLauncherLibrary();
+
+    const fabricResponse = await fetch('https://meta.fabricmc.net/v2/versions/loader/1.21.1');
+    if (!fabricResponse.ok) {
+      throw new Error('Не удалось получить список версий Fabric. Проверь подключение к интернету.');
+    }
+    const fabricVersions = await fabricResponse.json();
+    const stableFabric = fabricVersions.find(item => item.loader && item.loader.stable);
+    if (!stableFabric || !stableFabric.loader || !stableFabric.loader.version) {
+      throw new Error('Не удалось определить стабильную версию Fabric для Minecraft 1.21.1.');
+    }
+
+    const launcher = new EMLLib.Launcher({
+      root: 'memesis',
+      account,
+      profile: {
+        slug: 'memesis-1-21-1-fabric',
+        minecraft: {
+          version: '1.21.1',
+          loader: {
+            loader: 'fabric',
+            version: stableFabric.loader.version
+          }
+        }
+      },
+      java: { install: 'auto' },
+      memory: { min: 1024, max: 4096 },
+      window: { width: 1280, height: 720, fullscreen: false }
+    });
+
+    launcher.on('launch_download', data => {
+      const total = data && data.total ? data.total.amount : 0;
+      const downloaded = data && data.downloaded ? data.downloaded.amount : 0;
+      const progress = total > 0 ? Math.min(100, Math.round(downloaded / total * 100)) : null;
+      sendStatus('Скачиваем файлы Minecraft…', 'info', progress);
+    });
+    launcher.on('launch_install_loader', data => {
+      sendStatus(`Устанавливаем Fabric ${data.loaderVersion}…`);
+    });
+    launcher.on('launch_check_java', () => sendStatus('Проверяем Java…'));
+    launcher.on('launch_launch', data => {
+      sendStatus(`Запускаем Minecraft ${data.version} с Fabric…`, 'success', 100);
+    });
+    launcher.on('launch_data', line => {
+      if (typeof line === 'string' && /error|exception|failed/i.test(line)) {
+        sendStatus(line.slice(0, 220), 'error');
+      }
+    });
+    launcher.on('launch_close', code => {
+      isLaunching = false;
+      sendStatus(code === 0 ? 'Minecraft закрыт.' : `Minecraft завершился с кодом ${code}.`, code === 0 ? 'info' : 'error');
+    });
+    launcher.on('launch_crash', data => {
+      isLaunching = false;
+      sendStatus('Minecraft завершился с ошибкой. Проверь журналы игры.', 'error');
+    });
+
+    await launcher.launch();
+    sendStatus('Команда запуска передана Minecraft.', 'success', 100);
+    return { success: true };
+  } catch (error) {
+    isLaunching = false;
+    const message = error && error.message ? error.message : 'Не удалось запустить Minecraft.';
+    sendStatus(message, 'error');
+    return { success: false, error: message };
+  }
+});
 
 app.whenReady().then(() => {
   createWindow();
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
+  if (process.platform !== 'darwin') app.quit();
 });
