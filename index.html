@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memesis Launcher</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b09;color:#e9f1eb;font-family:Arial,sans-serif}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:#0d120f;border-right:1px solid #1b2b20;padding:28px 18px}
+.logo{font-size:29px;font-weight:900;color:#51ff82;letter-spacing:3px;margin:5px 12px 45px}
+.logo span{color:white}
+.nav{display:block;width:100%;padding:14px;margin:7px 0;border:0;border-radius:9px;text-align:left;background:transparent;color:#9aa99e;font-size:15px;cursor:pointer}
+.nav.active,.nav:hover{background:#14271a;color:#65ff91}
+.bottom{position:absolute;bottom:25px;color:#657369;font-size:12px}
+main{flex:1;padding:35px 5%;max-width:1250px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.status{color:#65ff91;font-size:13px}
+h1{font-size:34px;margin:45px 0 8px}
+.sub{color:#84958a}
+.hero{margin-top:30px;padding:35px;border:1px solid #23442d;border-radius:18px;background:linear-gradient(120deg,#102317,#0b100d 65%);display:flex;align-items:center;justify-content:space-between;min-height:270px}
+.bigM{font-size:150px;font-weight:1000;color:#54ff83;text-shadow:0 0 35px #27db65;line-height:1}
+.hero h2{font-size:27px;margin:0 0 10px}
+.hero p{color:#9aaba0}
+button{cursor:pointer}
+.play{background:#55f783;color:#061009;border:0;border-radius:9px;padding:15px 38px;font-weight:bold;font-size:16px;margin-top:22px}
+.play:hover{background:#8affaa;box-shadow:0 0 25px #36e66c55}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:25px}
+.card{background:#101712;border:1px solid #203126;border-radius:13px;padding:20px}
+.card h3{margin-top:0}
+.card p{color:#8d9d91;font-size:13px}
+select,input{background:#111b14;color:white;border:1px solid #304a36;border-radius:7px;padding:11px;width:100%;margin-top:9px}
+.page{display:none}.page.active{display:block}
+@media(max-width:750px){.sidebar{width:155px;padding:15px 8px}.hero{padding:20px}.bigM{font-size:85px}.cards{grid-template-columns:1fr}main{padding:22px 15px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="logo">M<span>EMESIS</span></div>
+<button class="nav active" data-page="home">⌂ Главная</button>
+<button class="nav" data-page="profile">♙ Профиль</button>
+<button class="nav" data-page="versions">▣ Версии</button>
+<button class="nav" data-page="mods">◇ Клиент</button>
+<button class="nav" data-page="settings">⚙ Настройки</button>
+<div class="bottom">MEMESIS LAUNCHER<br>BUILD 0.1.0</div>
+</aside>
+<main>
+<div class="top"><b>MEMESIS CLIENT</b><span class="status">● Интерфейс запущен</span></div>
+
+<section id="home" class="page active">
+<h1>Добро пожаловать.</h1>
+<div class="sub">Твой Minecraft. Твои правила.</div>
+<div class="hero">
+<div><h2>MEMESIS CLIENT</h2><p>Версия Minecraft 1.21.1 · Fabric</p>
+<button class="play" onclick="alert('Запуск Minecraft пока не подключён. Это первая версия интерфейса.')">▶ ИГРАТЬ</button></div>
+<div class="bigM">M</div>
+</div>
+<div class="cards">
+<div class="card"><h3>Версия игры</h3><p>Minecraft 1.21.1</p></div>
+<div class="card"><h3>Загрузчик</h3><p>Fabric</p></div>
+<div class="card"><h3>Состояние</h3><p>Ожидание запуска</p></div>
+</div>
+</section>
+
+<section id="profile" class="page">
+<h1>Профиль</h1><p class="sub">Имя игрока</p>
+<div class="card"><label>Игровой ник</label><input id="nickname" placeholder="Введи свой ник"><button class="play" onclick="saveNick()">Сохранить</button></div>
+</section>
+
+<section id="versions" class="page">
+<h1>Версии</h1><p class="sub">Настройки игровой версии</p>
+<div class="card"><label>Версия Minecraft</label><select><option>1.21.1</option></select><p>Загрузчик: Fabric</p></div>
+</section>
+
+<section id="mods" class="page">
+<h1>Memesis Client</h1><p class="sub">Раздел будущих функций собственного клиента.</p>
+<div class="card"><h3>Клиентские функции</h3><p>Пока не добавлены. Здесь будет размещён собственный клиент Memesis.</p></div>
+</section>
+
+<section id="settings" class="page">
+<h1>Настройки</h1><p class="sub">Настройки интерфейса</p>
+<div class="card"><h3>Оформление</h3><p>Тёмная тема · Неоновые зелёные акценты</p></div>
+</section>
+</main>
+</div>
+<script>
+document.querySelectorAll('.nav').forEach(button=>{
+button.addEventListener('click',()=>{
+document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+button.classList.add('active');
+document.getElementById(button.dataset.page).classList.add('active');
+});
+});
+function saveNick(){
+const value=document.getElementById('nickname').value.trim();
+if(value){localStorage.setItem('memesisNick',value);alert('Ник сохранён!');}
+}
+document.getElementById('nickname').value=localStorage.getItem('memesisNick')||'';
+</script>
+</body>
+</html>
