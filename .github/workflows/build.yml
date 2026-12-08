@@ -24,6 +24,32 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Download and verify Temurin Java 21
+        shell: pwsh
+        run: |
+          $assets = Invoke-RestMethod -Uri "https://api.adoptium.net/v3/assets/latest/21/hotspot?architecture=x64&heap_size=normal&image_type=jre&jvm_impl=hotspot&os=windows&page_size=1"
+          if (-not $assets -or -not $assets[0].binary.package.link -or -not $assets[0].binary.package.checksum) {
+            throw "Adoptium did not provide a Java 21 JRE package and checksum."
+          }
+          $package = $assets[0].binary.package
+          $archive = Join-Path $env:RUNNER_TEMP "temurin-jre-21-windows-x64.zip"
+          Invoke-WebRequest -Uri $package.link -OutFile $archive
+          $actualHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expectedHash = $package.checksum.ToLowerInvariant()
+          if ($actualHash -ne $expectedHash) {
+            throw "Temurin JRE SHA-256 verification failed."
+          }
+          $extract = Join-Path $env:RUNNER_TEMP "temurin-jre-21"
+          Expand-Archive -LiteralPath $archive -DestinationPath $extract -Force
+          $runtime = Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1
+          if (-not $runtime) { throw "Temurin archive did not contain a runtime folder." }
+          New-Item -ItemType Directory -Force -Path "runtime/jre" | Out-Null
+          Copy-Item -Path (Join-Path $runtime.FullName "*") -Destination "runtime/jre" -Recurse -Force
+          if (-not (Test-Path "runtime/jre/bin/java.exe")) {
+            throw "Bundled Java runtime is missing bin/java.exe."
+          }
+          "Temurin JRE 21 SHA256: $actualHash" | Set-Content "runtime/JRE-SHA256.txt"
+
       - name: Report dependency security status
         shell: pwsh
         run: |
@@ -44,11 +70,13 @@ jobs:
           Get-FileHash $exe.FullName -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash)  $($_.Path | Split-Path -Leaf)" } |
             Set-Content dist/SHA256SUMS.txt
+          Copy-Item runtime/JRE-SHA256.txt dist/JRE-SHA256.txt
 
-      - name: Upload Memesis EXE and checksum
+      - name: Upload Memesis EXE and checksums
         uses: actions/upload-artifact@v4
         with:
           name: Memesis-Windows
           path: |
             dist/*.exe
             dist/SHA256SUMS.txt
+            dist/JRE-SHA256.txt
