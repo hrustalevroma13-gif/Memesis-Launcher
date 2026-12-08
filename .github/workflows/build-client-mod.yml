@@ -1,0 +1,36 @@
+name: Build Memesis Client Mod
+
+on:
+  push:
+    branches: [main, feature/memesis-client-stealth-foundation]
+    paths:
+      - 'client-mod/**'
+      - '.github/workflows/build-client-mod.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 and Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Build Fabric mod
+        working-directory: client-mod
+        run: gradle build
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Memesis-Client-Mod
+          path: client-mod/build/libs/memesis-client-*.jar
