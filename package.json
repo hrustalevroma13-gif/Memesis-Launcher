@@ -30,7 +30,13 @@
       {
         "from": "runtime/jre",
         "to": "jre",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "client-mod/build/libs/memesis-client-0.1.0.jar",
+        "to": "client-mod/memesis-client.jar"
       }
     ],
     "win": {
