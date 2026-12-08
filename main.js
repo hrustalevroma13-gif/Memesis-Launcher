@@ -33,11 +33,16 @@ async function installMemesisClient(gameRoot) {
     throw new Error('В сборке лаунчера не найден Memesis Client. Переустанови последнюю версию лаунчера.');
   }
 
-  sendStatus('Устанавливаем Memesis Client…');
   const targetModPath = path.join(modsDir, 'memesis-client.jar');
+  sendStatus(`Устанавливаем Memesis Client в: ${modsDir}`);
   await fs.promises.copyFile(bundledModPath, targetModPath);
+  const copiedMod = await fs.promises.stat(targetModPath).catch(() => null);
+  if (!copiedMod || copiedMod.size === 0) {
+    throw new Error(`Не удалось записать Memesis Client в папку: ${modsDir}`);
+  }
+  sendStatus(`Memesis Client установлен (${copiedMod.size} байт). Папка: ${modsDir}`, 'success');
 
-  sendStatus('Проверяем Fabric API для Minecraft 1.21.1…');
+  sendStatus(`Проверяем Fabric API для Minecraft 1.21.1… Папка: ${modsDir}`);
   const apiUrl = 'https://api.modrinth.com/v2/project/fabric-api/version?game_versions=%5B%221.21.1%22%5D&loaders=%5B%22fabric%22%5D';
   const response = await fetch(apiUrl, { headers: { 'User-Agent': 'MemesisLauncher/1.2.0 (client mod installer)' } });
   if (!response.ok) throw new Error('Не удалось получить Fabric API с Modrinth. Проверь подключение к интернету.');
@@ -73,7 +78,11 @@ async function installMemesisClient(gameRoot) {
       await fs.promises.rm(path.join(modsDir, name), { force: true });
     }
   }
-  sendStatus('Memesis Client и Fabric API готовы.', 'success');
+  const installedFiles = await fs.promises.readdir(modsDir);
+  if (!installedFiles.includes('memesis-client.jar') || !installedFiles.includes(file.filename)) {
+    throw new Error(`Проверка установки не пройдена. Открой папку: ${modsDir}`);
+  }
+  sendStatus(`Memesis Client и Fabric API готовы. Папка модов: ${modsDir}`, 'success');
 }
 
 function createWindow() {
