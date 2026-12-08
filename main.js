@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs');
 
 let mainWindow;
 let account = null;
@@ -67,7 +68,6 @@ ipcMain.handle('memesis:login-microsoft', async () => {
   }
 });
 
-
 ipcMain.handle('memesis:login-offline', async (_event, rawUsername) => {
   const username = typeof rawUsername === 'string' ? rawUsername.trim() : '';
   if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) {
@@ -115,6 +115,11 @@ ipcMain.handle('memesis:launch-game', async () => {
       throw new Error('Не удалось определить стабильную версию Fabric для Minecraft 1.21.1.');
     }
 
+    // The Windows build ships with a checksum-verified Temurin Java 21 runtime.
+    // This avoids downloading the Java runtime (including DLLs) on the player's PC.
+    const bundledJavaPath = path.join(process.resourcesPath, 'jre', 'bin', 'java.exe');
+    const javaPath = fs.existsSync(bundledJavaPath) ? bundledJavaPath : 'java';
+
     const launcher = new EMLLib.Launcher({
       root: 'memesis',
       account,
@@ -128,7 +133,7 @@ ipcMain.handle('memesis:launch-game', async () => {
           }
         }
       },
-      java: { install: 'auto' },
+      java: { install: 'manual', absolutePath: javaPath },
       memory: { min: 1024, max: 4096 },
       window: { width: 1280, height: 720, fullscreen: false }
     });
@@ -146,7 +151,7 @@ ipcMain.handle('memesis:launch-game', async () => {
     launcher.on('launch_install_loader', data => {
       sendStatus(`Устанавливаем Fabric ${data.loaderVersion}…`);
     });
-    launcher.on('launch_check_java', () => sendStatus('Проверяем Java…'));
+    launcher.on('launch_check_java', () => sendStatus('Проверяем встроенную Java 21…'));
     launcher.on('launch_launch', data => {
       sendStatus(`Запускаем Minecraft ${data.version} с Fabric…`, 'success', 100);
     });
@@ -159,7 +164,7 @@ ipcMain.handle('memesis:launch-game', async () => {
       isLaunching = false;
       sendStatus(code === 0 ? 'Minecraft закрыт.' : `Minecraft завершился с кодом ${code}.`, code === 0 ? 'info' : 'error');
     });
-    launcher.on('launch_crash', data => {
+    launcher.on('launch_crash', () => {
       isLaunching = false;
       sendStatus('Minecraft завершился с ошибкой. Проверь журналы игры.', 'error');
     });
