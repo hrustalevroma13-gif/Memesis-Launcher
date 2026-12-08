@@ -1,6 +1,6 @@
 {
   "name": "memesis-launcher",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Memesis Minecraft Launcher",
   "main": "main.js",
   "scripts": {
@@ -26,9 +26,16 @@
       "index.html",
       "assets/icon.ico"
     ],
+    "extraResources": [
+      {
+        "from": "runtime/jre",
+        "to": "jre",
+        "filter": ["**/*"]
+      }
+    ],
     "win": {
       "target": "portable",
-      "artifactName": "Memesis-Launcher-1.1.1.exe",
+      "artifactName": "Memesis-Launcher-1.1.2.exe",
       "icon": "assets/icon.ico"
     }
   }
