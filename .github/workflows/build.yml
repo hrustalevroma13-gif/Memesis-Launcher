@@ -24,6 +24,28 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Set up Java 21 for Memesis Client build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build Memesis Client mod
+        working-directory: client-mod
+        run: gradle build
+
+      - name: Verify bundled client mod
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "client-mod/build/libs/memesis-client-0.1.0.jar")) {
+            throw "Memesis Client JAR was not built."
+          }
+
       - name: Download and verify Temurin Java 21
         shell: pwsh
         run: |
