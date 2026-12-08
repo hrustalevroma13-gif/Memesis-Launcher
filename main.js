@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
+const os = require('node:os');
 
 let mainWindow;
 let account = null;
@@ -175,6 +176,10 @@ ipcMain.handle('memesis:launch-game', async () => {
     const javaPath = fs.existsSync(bundledJavaPath) ? bundledJavaPath : 'java';
 
     const gameRoot = path.resolve('memesis');
+    // Adapt the Java heap to the PC's physical RAM instead of always reserving 4 GB.
+    const totalMemoryMb = Math.floor(os.totalmem() / (1024 * 1024));
+    const maxMemoryMb = Math.min(4096, Math.max(1536, Math.floor((totalMemoryMb * 0.375) / 512) * 512));
+
     const launcher = new EMLLib.Launcher({
       root: gameRoot,
       account,
@@ -189,7 +194,7 @@ ipcMain.handle('memesis:launch-game', async () => {
         }
       },
       java: { install: 'manual', absolutePath: javaPath },
-      memory: { min: 1024, max: 4096 },
+      memory: { min: 1024, max: maxMemoryMb },
       window: { width: 1280, height: 720, fullscreen: false }
     });
 
