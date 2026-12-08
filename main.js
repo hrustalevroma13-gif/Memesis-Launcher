@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const crypto = require('node:crypto');
 
 let mainWindow;
 let account = null;
@@ -19,6 +20,59 @@ async function getLauncherLibrary() {
     launcherModule = imported.default || imported;
   }
   return launcherModule;
+}
+
+
+async function installMemesisClient(gameRoot) {
+  const modsDir = path.join(gameRoot, 'mods');
+  await fs.promises.mkdir(modsDir, { recursive: true });
+
+  const bundledModPath = path.join(process.resourcesPath || __dirname, 'client-mod', 'memesis-client.jar');
+  if (!fs.existsSync(bundledModPath)) {
+    throw new Error('В сборке лаунчера не найден Memesis Client. Переустанови последнюю версию лаунчера.');
+  }
+
+  sendStatus('Устанавливаем Memesis Client…');
+  const targetModPath = path.join(modsDir, 'memesis-client.jar');
+  await fs.promises.copyFile(bundledModPath, targetModPath);
+
+  sendStatus('Проверяем Fabric API для Minecraft 1.21.1…');
+  const apiUrl = 'https://api.modrinth.com/v2/project/fabric-api/version?game_versions=%5B%221.21.1%22%5D&loaders=%5B%22fabric%22%5D';
+  const response = await fetch(apiUrl, { headers: { 'User-Agent': 'MemesisLauncher/1.2.0 (client mod installer)' } });
+  if (!response.ok) throw new Error('Не удалось получить Fabric API с Modrinth. Проверь подключение к интернету.');
+  const versions = await response.json();
+  const compatible = versions.find(item => item.version_type === 'release' && item.files && item.files.length);
+  if (!compatible) throw new Error('Не найдена стабильная версия Fabric API для Minecraft 1.21.1.');
+
+  const file = compatible.files.find(item => item.primary) || compatible.files[0];
+  const apiPath = path.join(modsDir, file.filename);
+  let validCachedFile = false;
+  if (fs.existsSync(apiPath) && file.hashes && file.hashes.sha512) {
+    const existing = await fs.promises.readFile(apiPath);
+    const digest = crypto.createHash('sha512').update(existing).digest('hex');
+    validCachedFile = digest === file.hashes.sha512;
+  }
+
+  if (!validCachedFile) {
+    sendStatus('Скачиваем Fabric API…');
+    const jarResponse = await fetch(file.url, { headers: { 'User-Agent': 'MemesisLauncher/1.2.0 (client mod installer)' } });
+    if (!jarResponse.ok) throw new Error('Не удалось скачать Fabric API.');
+    const bytes = Buffer.from(await jarResponse.arrayBuffer());
+    if (file.hashes && file.hashes.sha512) {
+      const digest = crypto.createHash('sha512').update(bytes).digest('hex');
+      if (digest !== file.hashes.sha512) throw new Error('Проверка целостности Fabric API не прошла. Файл не установлен.');
+    }
+    await fs.promises.writeFile(apiPath, bytes);
+  }
+
+  // Remove only outdated copies of Memesis Client / Fabric API installed by this installer.
+  for (const name of await fs.promises.readdir(modsDir)) {
+    if ((name.startsWith('memesis-client-') && name.endsWith('.jar')) ||
+        (name.startsWith('fabric-api-') && name.endsWith('.jar') && name !== file.filename)) {
+      await fs.promises.rm(path.join(modsDir, name), { force: true });
+    }
+  }
+  sendStatus('Memesis Client и Fabric API готовы.', 'success');
 }
 
 function createWindow() {
@@ -120,8 +174,9 @@ ipcMain.handle('memesis:launch-game', async () => {
     const bundledJavaPath = path.join(process.resourcesPath, 'jre', 'bin', 'java.exe');
     const javaPath = fs.existsSync(bundledJavaPath) ? bundledJavaPath : 'java';
 
+    const gameRoot = path.resolve('memesis');
     const launcher = new EMLLib.Launcher({
-      root: 'memesis',
+      root: gameRoot,
       account,
       profile: {
         slug: 'memesis-1-21-1-fabric',
@@ -168,6 +223,8 @@ ipcMain.handle('memesis:launch-game', async () => {
       isLaunching = false;
       sendStatus('Minecraft завершился с ошибкой. Проверь журналы игры.', 'error');
     });
+
+    await installMemesisClient(gameRoot);
 
     launcher.launch().catch(error => {
       isLaunching = false;
