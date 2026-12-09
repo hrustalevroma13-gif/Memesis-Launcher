@@ -10,7 +10,23 @@ let accountType = null;
 let isLaunching = false;
 let launcherModule = null;
 
+function getInstallLogPath() {
+  return path.join(app.getPath('userData'), 'install.log');
+}
+
+function writeInstallLog(message, kind = 'info') {
+  try {
+    const logPath = getInstallLogPath();
+    fs.mkdirSync(path.dirname(logPath), { recursive: true });
+    const line = `[${new Date().toISOString()}] [${String(kind).toUpperCase()}] ${String(message)}${os.EOL}`;
+    fs.appendFileSync(logPath, line, 'utf8');
+  } catch (error) {
+    // Logging must never prevent the launcher window or game from starting.
+  }
+}
+
 function sendStatus(message, kind = 'info', progress = null) {
+  writeInstallLog(message, kind);
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.webContents.send('memesis:status', { message, kind, progress });
 }
