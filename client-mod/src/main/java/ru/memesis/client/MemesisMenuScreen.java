@@ -105,11 +105,13 @@ public final class MemesisMenuScreen extends Screen {
 
     private void drawHud(DrawContext c, int x, int y, int w) {
         c.drawText(textRenderer, Text.literal("Выбери показатели, которые будут на экране."), x, y, MUTED, false);
-        toggle(c, x, y + 28, w, "FPS-счётчик", "Текущая частота кадров", MemesisClient.fpsEnabled);
-        toggle(c, x, y + 92, w, "Координаты", "Позиция игрока X / Y / Z", MemesisClient.coordinatesEnabled);
-        toggle(c, x, y + 156, w, "Скорость", "Скорость перемещения в м/с", MemesisClient.speedEnabled);
-        toggle(c, x, y + 220, w, "Здоровье", "Текущие очки здоровья", MemesisClient.healthEnabled);
-        toggle(c, x, y + 284, w, "Броня", "Уровень защиты персонажа", MemesisClient.armorEnabled);
+        toggle(c, x, y + 20, w, "FPS-счётчик", "Текущая частота кадров", MemesisClient.fpsEnabled);
+        toggle(c, x, y + 76, w, "Координаты", "Позиция игрока X / Y / Z", MemesisClient.coordinatesEnabled);
+        toggle(c, x, y + 132, w, "Скорость", "Скорость перемещения в м/с", MemesisClient.speedEnabled);
+        toggle(c, x, y + 188, w, "Здоровье", "Текущие очки здоровья", MemesisClient.healthEnabled);
+        toggle(c, x, y + 244, w, "Броня", "Уровень защиты персонажа", MemesisClient.armorEnabled);
+        toggle(c, x, y + 300, w, "Направление", "Сторона света по повороту игрока", MemesisClient.directionEnabled);
+        toggle(c, x, y + 356, w, "Пинг", "Задержка соединения с сервером", MemesisClient.pingEnabled);
     }
 
     private void drawSettings(DrawContext c, int x, int y, int w) {
@@ -150,11 +152,13 @@ public final class MemesisMenuScreen extends Screen {
             if (inside(mx, my, cx, y + 306, cw, 58)) { MemesisClient.jumpParticlesEnabled = !MemesisClient.jumpParticlesEnabled; return true; }
         }
         if (tab == 2) {
-            if (inside(mx, my, cx, y + 114, cw, 58)) { MemesisClient.fpsEnabled = !MemesisClient.fpsEnabled; return true; }
-            if (inside(mx, my, cx, y + 178, cw, 58)) { MemesisClient.coordinatesEnabled = !MemesisClient.coordinatesEnabled; return true; }
-            if (inside(mx, my, cx, y + 242, cw, 58)) { MemesisClient.speedEnabled = !MemesisClient.speedEnabled; return true; }
-            if (inside(mx, my, cx, y + 306, cw, 58)) { MemesisClient.healthEnabled = !MemesisClient.healthEnabled; return true; }
-            if (inside(mx, my, cx, y + 370, cw, 58)) { MemesisClient.armorEnabled = !MemesisClient.armorEnabled; return true; }
+            if (inside(mx, my, cx, y + 106, cw, 58)) { MemesisClient.fpsEnabled = !MemesisClient.fpsEnabled; return true; }
+            if (inside(mx, my, cx, y + 162, cw, 58)) { MemesisClient.coordinatesEnabled = !MemesisClient.coordinatesEnabled; return true; }
+            if (inside(mx, my, cx, y + 218, cw, 58)) { MemesisClient.speedEnabled = !MemesisClient.speedEnabled; return true; }
+            if (inside(mx, my, cx, y + 274, cw, 58)) { MemesisClient.healthEnabled = !MemesisClient.healthEnabled; return true; }
+            if (inside(mx, my, cx, y + 330, cw, 58)) { MemesisClient.armorEnabled = !MemesisClient.armorEnabled; return true; }
+            if (inside(mx, my, cx, y + 386, cw, 58)) { MemesisClient.directionEnabled = !MemesisClient.directionEnabled; return true; }
+            if (inside(mx, my, cx, y + 442, cw, 58)) { MemesisClient.pingEnabled = !MemesisClient.pingEnabled; return true; }
         }
         int closeX = x + w - 28 - 112, closeY = y + ph() - 46;
         if (inside(mx, my, closeX, closeY, 112, 30)) { close(); return true; }
