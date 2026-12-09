@@ -28,6 +28,8 @@ public final class MemesisClient implements ClientModInitializer {
     public static boolean speedEnabled = true;
     public static boolean healthEnabled = false;
     public static boolean armorEnabled = false;
+    public static boolean directionEnabled = true;
+    public static boolean pingEnabled = true;
     private KeyBinding openMenuKey;
     private boolean rightShiftWasDown;
     private boolean wasOnGround;
@@ -105,6 +107,15 @@ public final class MemesisClient implements ClientModInitializer {
                     client.player.getVelocity().horizontalLength() * 20.0));
             if (healthEnabled) lines.add(String.format("HEALTH   %.1f", client.player.getHealth()));
             if (armorEnabled) lines.add("ARMOR   " + client.player.getArmor());
+            if (directionEnabled) {
+                String[] directions = {"ЮГ", "ЗАПАД", "СЕВЕР", "ВОСТОК"};
+                int facing = MathHelper.floor(client.player.getYaw() / 90.0f + 0.5f) & 3;
+                lines.add("DIRECTION   " + directions[facing]);
+            }
+            if (pingEnabled && client.getNetworkHandler() != null) {
+                var entry = client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+                if (entry != null) lines.add("PING   " + entry.getLatency() + " ms");
+            }
             if (lines.isEmpty()) return;
             int x = 12, y = 12, panelWidth = 154;
             for (String line : lines) panelWidth = Math.max(panelWidth, client.textRenderer.getWidth(line) + 26);
