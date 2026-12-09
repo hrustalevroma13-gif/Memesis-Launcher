@@ -12,6 +12,7 @@ public final class MemesisMenuScreen extends Screen {
     private int tab=0;
     private float openProgress=0f;
     private boolean draggingBrightness=false;
+    private String listeningFor=null;
 
     public MemesisMenuScreen(){super(Text.literal("Memesis Visual"));}
     private int pw(){return Math.min(850,this.width-24);}
@@ -39,8 +40,8 @@ public final class MemesisMenuScreen extends Screen {
         c.drawText(textRenderer,Text.literal("MEMESIS"),x+69,y+20,WHITE,false);
         c.drawText(textRenderer,Text.literal("ВИЗУАЛЬНЫЙ КЛИЕНТ"),x+69,y+36,GREEN,false);
         round(c,x+17,y+70,sw-34,1,1,LINE);
-        String[] names={"Главная","Визуалы","HUD и PvP","Настройки"};
-        String[] icons={"⌂","◈","✦","⚙"};
+        String[] names={"Главная","Визуалы","HUD и PvP","Производительность","Клавиши","Настройки"};
+        String[] icons={"⌂","◈","✦","⚡","⌨","⚙"};
         for(int i=0;i<names.length;i++){
             int ty=y+88+i*49;boolean active=tab==i,hover=inside(mx,my,x+10,ty-7,sw-20,40);
             if(active||hover){round(c,x+10,ty-7,sw-20,40,12,active?0xCC183A25:CARD_HOVER);if(active)round(c,x+10,ty+2,3,22,2,GREEN);}
@@ -51,13 +52,15 @@ public final class MemesisMenuScreen extends Screen {
         round(c,x+17,y+h-57,sw-34,1,1,LINE);round(c,x+20,y+h-39,7,7,4,GREEN);
         c.drawText(textRenderer,Text.literal("1.21.1  •  FABRIC"),x+34,y+h-41,MUTED,false);
         int cx=x+sw+25,right=x+w-24,cw=right-cx;
-        String heading=tab==0?"Добро пожаловать":tab==1?"Визуальные эффекты":tab==2?"Игровой интерфейс":"Настройки клиента";
+        String heading=tab==0?"Добро пожаловать":tab==1?"Визуальные эффекты":tab==2?"Игровой интерфейс":tab==3?"Производительность":tab==4?"Назначение клавиш":"Настройки клиента";
         c.drawText(textRenderer,Text.literal(heading),cx,y+22,WHITE,false);
         c.drawText(textRenderer,Text.literal("MEMESIS  /  ТВОЙ СТИЛЬ ИГРЫ"),cx,y+41,MUTED,false);
         round(c,cx,y+62,cw,1,1,LINE);
         if(tab==0)drawHome(c,cx,y+80,cw);
         else if(tab==1)drawVisuals(c,cx,y+80,cw,mx,my);
         else if(tab==2)drawHud(c,cx,y+80,cw,mx,my);
+        else if(tab==3)drawPerformance(c,cx,y+80,cw,mx,my);
+        else if(tab==4)drawKeybinds(c,cx,y+80,cw,mx,my);
         else drawSettings(c,cx,y+80,cw,mx,my);
         int bx=right-96,by=y+h-39;boolean hov=inside(mx,my,bx,by,96,26);
         round(c,bx,by,96,26,10,hov?GREEN_DARK:CARD);
@@ -112,6 +115,68 @@ public final class MemesisMenuScreen extends Screen {
         card(c,x+half+gap,yy+140,half,"Направление","Сторона света",MemesisClient.directionEnabled,mx,my);
         card(c,x,yy+210,half,"Пинг сервера","Задержка соединения",MemesisClient.pingEnabled,mx,my);
     }
+
+    private void drawPerformance(DrawContext c,int x,int y,int w,int mx,int my){
+        label(c,x,y,"ОПТИМИЗАЦИЯ КЛИЕНТА");
+        card(c,x,y+23,w,"FPS Boost","Минимум частиц и отключение теней сущностей",MemesisClient.fpsBoostEnabled,mx,my);
+        round(c,x,y+94,w,104,13,CARD);
+        c.drawText(textRenderer,Text.literal("ЧТО МЕНЯЕТ РЕЖИМ"),x+14,y+108,GREEN,false);
+        c.drawText(textRenderer,Text.literal("• Частицы Minecraft: минимальные"),x+14,y+132,WHITE,false);
+        c.drawText(textRenderer,Text.literal("• Тени сущностей: выключены"),x+14,y+151,WHITE,false);
+        c.drawText(textRenderer,Text.literal("• При выключении прежние настройки восстановятся"),x+14,y+170,MUTED,false);
+        c.drawText(textRenderer,Text.literal("Эффект зависит от видеокарты, мира и модов."),x,y+215,MUTED,false);
+    }
+
+    private void bindRow(DrawContext c,int x,int y,int w,String name,net.minecraft.client.option.KeyBinding key,String id){
+        boolean active=id.equals(listeningFor);
+        round(c,x,y,w,42,10,active?0xCC214A30:CARD);
+        c.drawText(textRenderer,Text.literal(name),x+12,y+15,WHITE,false);
+        String value=active?"НАЖМИ КЛАВИШУ":key.getBoundKeyLocalizedText().getString().toUpperCase();
+        int bw=Math.max(86,textRenderer.getWidth(value)+18),bx=x+w-bw-8;
+        round(c,bx,y+8,bw,26,8,active?GREEN_DARK:0xFF263B2C);
+        c.drawCenteredTextWithShadow(textRenderer,Text.literal(value),bx+bw/2,y+17,active?GREEN:WHITE);
+    }
+
+    private void drawKeybinds(DrawContext c,int x,int y,int w,int mx,int my){
+        label(c,x,y,"КЛАВИША ДЛЯ КАЖДОЙ ФУНКЦИИ");
+        c.drawText(textRenderer,Text.literal("Нажми на поле справа, затем нажми нужную клавишу."),x,y+19,MUTED,false);
+        int yy=y+43;
+        bindRow(c,x,yy,w,"Нимб",MemesisClient.haloToggleKey,"halo"); yy+=48;
+        bindRow(c,x,yy,w,"След движения",MemesisClient.trailToggleKey,"trail"); yy+=48;
+        bindRow(c,x,yy,w,"Эффект прыжка",MemesisClient.jumpToggleKey,"jump"); yy+=48;
+        bindRow(c,x,yy,w,"Эффект попадания",MemesisClient.hitToggleKey,"hit"); yy+=48;
+        bindRow(c,x,yy,w,"FPS Boost",MemesisClient.fpsBoostToggleKey,"fps");
+        c.drawText(textRenderer,Text.literal("Backspace — убрать назначение. Escape — отменить."),x,y+yy-y+51,MUTED,false);
+    }
+
+    private void startListening(String id){ listeningFor=id; }
+    private net.minecraft.client.option.KeyBinding selectedBinding(){
+        return switch(listeningFor){
+            case "halo" -> MemesisClient.haloToggleKey;
+            case "trail" -> MemesisClient.trailToggleKey;
+            case "jump" -> MemesisClient.jumpToggleKey;
+            case "hit" -> MemesisClient.hitToggleKey;
+            case "fps" -> MemesisClient.fpsBoostToggleKey;
+            default -> null;
+        };
+    }
+
+    @Override public boolean keyPressed(int keyCode,int scanCode,int modifiers){
+        if(listeningFor!=null){
+            if(keyCode==256){listeningFor=null;return true;}
+            net.minecraft.client.option.KeyBinding binding=selectedBinding();
+            if(binding!=null){
+                binding.setBoundKey(keyCode==259?net.minecraft.client.util.InputUtil.UNKNOWN_KEY:
+                        net.minecraft.client.util.InputUtil.fromKeyCode(keyCode,scanCode));
+                net.minecraft.client.option.KeyBinding.updateKeysByCode();
+                net.minecraft.client.MinecraftClient.getInstance().options.write();
+            }
+            listeningFor=null;
+            return true;
+        }
+        return super.keyPressed(keyCode,scanCode,modifiers);
+    }
+
     private void drawSettings(DrawContext c,int x,int y,int w,int mx,int my){
         label(c,x,y,"ВНЕШНИЙ ВИД");
         round(c,x,y+23,w,74,13,CARD);logo(c,x+13,y+39);
@@ -139,7 +204,7 @@ public final class MemesisMenuScreen extends Screen {
     @Override public boolean mouseClicked(double mx,double my,int button){
         if(button!=0)return super.mouseClicked(mx,my,button);
         int x=left(),y=top(),w=pw(),sw=side(),cx=x+sw+25,cw=x+w-24-cx;
-        for(int i=0;i<4;i++){int ty=y+88+i*49;if(inside(mx,my,x+10,ty-7,sw-20,40)){tab=i;return true;}}
+        for(int i=0;i<6;i++){int ty=y+88+i*49;if(inside(mx,my,x+10,ty-7,sw-20,40)){tab=i;return true;}}
         int contentY=y+80,gap=12,half=(cw-gap)/2;
         if(tab==1){
             int yy=contentY+23;
@@ -158,6 +223,15 @@ public final class MemesisMenuScreen extends Screen {
             if(inside(mx,my,cx+half+gap,yy+140,half,58)){MemesisClient.directionEnabled=!MemesisClient.directionEnabled;return true;}
             if(inside(mx,my,cx,yy+210,half,58)){MemesisClient.pingEnabled=!MemesisClient.pingEnabled;return true;}
         }else if(tab==3){
+            if(inside(mx,my,cx,contentY+23,cw,58)){MemesisClient.setFpsBoost(!MemesisClient.fpsBoostEnabled);return true;}
+        }else if(tab==4){
+            int yy=contentY+43;
+            if(inside(mx,my,cx,yy,cw,42)){startListening("halo");return true;} yy+=48;
+            if(inside(mx,my,cx,yy,cw,42)){startListening("trail");return true;} yy+=48;
+            if(inside(mx,my,cx,yy,cw,42)){startListening("jump");return true;} yy+=48;
+            if(inside(mx,my,cx,yy,cw,42)){startListening("hit");return true;} yy+=48;
+            if(inside(mx,my,cx,yy,cw,42)){startListening("fps");return true;}
+        }else if(tab==5){
             if(inside(mx,my,cx,contentY+162,cw,25)){draggingBrightness=true;setBrightness(mx);return true;}
         }
         int bx=x+w-24-96,by=y+ph()-39;if(inside(mx,my,bx,by,96,26)){close();return true;}
