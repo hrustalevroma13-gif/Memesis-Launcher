@@ -27,7 +27,8 @@ public final class MemesisMenuScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+        // Keep the world visible but remove Minecraft's heavy menu blur.
+        context.fill(0, 0, this.width, this.height, 0x80000000);
         int panelWidth = Math.min(430, this.width - 32);
         int panelHeight = 300;
         int left = (this.width - panelWidth) / 2;
