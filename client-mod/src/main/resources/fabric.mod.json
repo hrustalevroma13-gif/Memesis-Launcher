@@ -6,6 +6,7 @@
   "description": "A customizable client-side utility mod for Memesis Launcher.",
   "authors": ["Memesis"],
   "environment": "client",
+  "mixins": ["memesis_client.mixins.json"],
   "entrypoints": {
     "client": ["ru.memesis.client.MemesisClient"]
   },
