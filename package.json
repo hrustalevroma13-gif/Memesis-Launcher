@@ -1,7 +1,7 @@
 {
   "name": "memesis-launcher",
-  "version": "1.4.0",
-  "description": "Memesis Minecraft Launcher 1.4.0",
+  "version": "1.5.0",
+  "description": "Memesis Minecraft Launcher 1.5.0",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -25,7 +25,7 @@
     ],
     "win": {
       "target": "portable",
-      "artifactName": "Memesis-Launcher-1.4.0.exe",
+      "artifactName": "Memesis-Launcher-1.5.0.exe",
       "icon": "assets/icon.ico"
     }
   }
