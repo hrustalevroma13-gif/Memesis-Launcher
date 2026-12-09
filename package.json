@@ -1,7 +1,7 @@
 {
   "name": "memesis-launcher",
-  "version": "1.3.1",
-  "description": "Memesis Minecraft Launcher 1.3.1",
+  "version": "1.4.0",
+  "description": "Memesis Minecraft Launcher 1.4.0",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -17,31 +17,15 @@
   "build": {
     "appId": "com.memesis.launcher",
     "productName": "Memesis",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "main.js",
-      "preload.js",
-      "index.html",
-      "assets/icon.ico"
-    ],
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "index.html", "assets/icon.ico"],
     "extraResources": [
-      {
-        "from": "runtime/jre",
-        "to": "jre",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
-        "from": "client-mod/build/libs/memesis-client-0.1.0.jar",
-        "to": "client-mod/memesis-client.jar"
-      }
+      { "from": "runtime/jre", "to": "jre", "filter": ["**/*"] },
+      { "from": "client-mod/build/libs/memesis-client-0.1.0.jar", "to": "client-mod/memesis-client.jar" }
     ],
     "win": {
       "target": "portable",
-      "artifactName": "Memesis-Launcher-1.3.1.exe",
+      "artifactName": "Memesis-Launcher-1.4.0.exe",
       "icon": "assets/icon.ico"
     }
   }
