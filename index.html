@@ -52,6 +52,7 @@ select,input{background:#111b14;color:white;border:1px solid #304a36;border-radi
 <button class="nav" data-page="versions">▣ Версии</button>
 <button class="nav" data-page="mods">◇ Клиент</button>
 <button class="nav" data-page="settings">⚙ Настройки</button>
+<button class="nav" data-page="installlog">▤ Журнал установки</button>
 <div class="bottom">MEMESIS LAUNCHER<br>BUILD 0.2.0</div>
 </aside>
 <main>
@@ -118,6 +119,15 @@ select,input{background:#111b14;color:white;border:1px solid #304a36;border-radi
 <section id="settings" class="page">
 <h1>Настройки</h1><p class="sub">Настройки интерфейса</p>
 <div class="card"><h3>Оформление</h3><p>Тёмная тема · Неоновые зелёные акценты</p></div>
+</section>
+
+<section id="installlog" class="page">
+<h1>Журнал установки</h1><p class="sub">Сообщения и ошибки сохраняются здесь и не исчезают.</p>
+<div class="card auth-card">
+<p id="logPath" style="color:#74ff9a;overflow-wrap:anywhere">Путь к журналу появится после загрузки.</p>
+<button class="secondary" id="refreshLog">Обновить журнал</button>
+<pre id="installLogText" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:390px;overflow:auto;background:#080d09;border:1px solid #263a2b;border-radius:8px;padding:14px;color:#c9d8cd;font:12px/1.6 Consolas,monospace">Нажми «Обновить журнал».</pre>
+</div>
 </section>
 </main>
 </div>
@@ -195,6 +205,21 @@ offlineUsername.addEventListener('keydown', event => {
   if(event.key === 'Enter') loginOffline();
 });
 document.getElementById('profileLogin').addEventListener('click', loginMicrosoft);
+
+async function refreshInstallLog(){
+  const output = document.getElementById('installLogText');
+  output.textContent = 'Читаем журнал…';
+  const result = await window.memesisAPI.getInstallLog();
+  if(result && result.success){
+    document.getElementById('logPath').textContent = 'Файл журнала: ' + result.path;
+    output.textContent = result.content || 'Журнал пока пуст.';
+    output.scrollTop = output.scrollHeight;
+  } else {
+    output.textContent = result && result.error ? result.error : 'Не удалось загрузить журнал.';
+  }
+}
+document.getElementById('refreshLog').addEventListener('click', refreshInstallLog);
+document.querySelector('[data-page="installlog"]').addEventListener('click', refreshInstallLog);
 
 playButton.addEventListener('click', async()=>{
   if(!signedIn) return;
