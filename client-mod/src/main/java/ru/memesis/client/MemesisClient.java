@@ -40,7 +40,8 @@ public final class MemesisClient implements ClientModInitializer {
                 "key.memesis_client.open_menu", InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT, "category.memesis_client"
         ));
-        LOGGER.info("Memesis Client 1.5 initialized. Menu key: Right Shift.");
+        LOGGER.info("Memesis Visual geometry renderer initialized. Menu key: Right Shift.");
+        MemesisWorldRenderer.initialize();
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (world.isClient && hitParticlesEnabled && entity instanceof LivingEntity) {
@@ -76,23 +77,6 @@ public final class MemesisClient implements ClientModInitializer {
             }
             wasOnGround = grounded;
 
-            if (haloEnabled && client.player.age % 5 == 0) {
-                double phase = client.player.age * 0.035;
-                double bob = Math.sin(client.player.age * 0.09) * 0.025;
-                for (int i = 0; i < 32; i++) {
-                    double angle = phase + Math.PI * 2.0 * i / 32.0;
-                    double px = client.player.getX() + MathHelper.cos((float) angle) * 0.43;
-                    double pz = client.player.getZ() + MathHelper.sin((float) angle) * 0.43;
-                    double py = client.player.getY() + client.player.getHeight() + 0.22 + bob;
-                    client.world.addParticle(ParticleTypes.END_ROD, px, py, pz, 0.0, 0.0, 0.0);
-                }
-            }
-            if (trailEnabled && client.player.age % 2 == 0
-                    && client.player.getVelocity().horizontalLengthSquared() > 0.008) {
-                client.world.addParticle(ParticleTypes.END_ROD,
-                        client.player.getX(), client.player.getY() + 0.12, client.player.getZ(),
-                        0.0, 0.015, 0.0);
-            }
         });
 
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
