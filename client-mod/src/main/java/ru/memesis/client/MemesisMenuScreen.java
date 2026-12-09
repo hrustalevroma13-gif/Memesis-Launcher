@@ -5,9 +5,9 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public final class MemesisMenuScreen extends Screen {
-    private static final int SHADOW = 0x66000000, BG = 0xF20A100C, SIDE = 0xFF0D1711;
-    private static final int CARD = 0xFF121E16, HOVER = 0xFF19291E, GREEN = 0xFF61F58A;
-    private static final int DARK_GREEN = 0xFF245D38, WHITE = 0xFFF1F8F2, MUTED = 0xFF91A99A, LINE = 0xFF263B2D;
+    private static final int SHADOW = 0x70000000, BG = 0xD90A100C, SIDE = 0xD90D1711;
+    private static final int CARD = 0xB8121E16, HOVER = 0xC01B3023, GREEN = 0xFF70FFA0;
+    private static final int DARK_GREEN = 0xD92A7045, WHITE = 0xFFF1F8F2, MUTED = 0xFF9BB5A4, LINE = 0x882F4938;
     private int tab = 0;
     private float openProgress = 0f;
 
@@ -39,10 +39,10 @@ public final class MemesisMenuScreen extends Screen {
         int dim = (int)(145 * openProgress) << 24;
         c.fill(0, 0, width, height, dim);
         int x = left(), y = top() + (int)((1f - openProgress) * 13f), w = pw(), h = ph(), sw = side();
-        round(c, x - 5, y - 5, w + 10, h + 10, 22, SHADOW);
-        round(c, x, y, w, h, 19, BG);
-        round(c, x + 1, y + 1, sw + 3, h - 2, 18, SIDE);
-        round(c, x + 17, y + 16, 36, 36, 12, DARK_GREEN);
+        round(c, x - 7, y - 7, w + 14, h + 14, 28, SHADOW);
+        round(c, x, y, w, h, 24, BG);
+        round(c, x + 1, y + 1, sw + 3, h - 2, 23, SIDE);
+        round(c, x + 17, y + 16, 36, 36, 16, DARK_GREEN);
         c.drawCenteredTextWithShadow(textRenderer, Text.literal("M"), x + 35, y + 28, GREEN);
         c.drawText(textRenderer, Text.literal("MEMESIS"), x + 62, y + 19, WHITE, false);
         c.drawText(textRenderer, Text.literal("CLIENT  /  1.5"), x + 62, y + 34, MUTED, false);
@@ -54,10 +54,10 @@ public final class MemesisMenuScreen extends Screen {
             int ty = y + 82 + i * 47;
             boolean active = tab == i, hover = inside(mouseX, mouseY, x + 12, ty - 7, sw - 24, 39);
             if (active || hover) {
-                round(c, x + 12, ty - 7, sw - 24, 39, 12, active ? 0xFF193322 : HOVER);
+                round(c, x + 12, ty - 7, sw - 24, 39, 16, active ? 0xCC193322 : HOVER);
                 if (active) round(c, x + 12, ty + 2, 3, 20, 2, GREEN);
             }
-            round(c, x + 25, ty + 1, 25, 25, 8, active ? DARK_GREEN : 0xFF1B2A20);
+            round(c, x + 25, ty + 1, 25, 25, 11, active ? DARK_GREEN : 0xAA1B2A20);
             c.drawCenteredTextWithShadow(textRenderer, Text.literal(icons[i]), x + 37, ty + 9, active ? GREEN : MUTED);
             c.drawText(textRenderer, Text.literal(names[i]), x + 60, ty + 9, active ? WHITE : MUTED, false);
         }
@@ -126,11 +126,11 @@ public final class MemesisMenuScreen extends Screen {
     }
 
     private void toggle(DrawContext c, int x, int y, int w, String title, String subtitle, boolean enabled) {
-        round(c, x, y, w, 58, 14, CARD);
+        round(c, x, y, w, 58, 18, CARD);
         c.drawText(textRenderer, Text.literal(title), x + 16, y + 11, WHITE, false);
         c.drawText(textRenderer, Text.literal(subtitle), x + 16, y + 31, MUTED, false);
         int sx = x + w - 58, sy = y + 18;
-        round(c, sx, sy, 42, 21, 11, enabled ? DARK_GREEN : 0xFF354139);
+        round(c, sx, sy, 42, 21, 11, enabled ? DARK_GREEN : 0xAA354139);
         round(c, enabled ? sx + 23 : sx + 3, sy + 3, 15, 15, 8, enabled ? GREEN : 0xFFB8CDBE);
     }
 
