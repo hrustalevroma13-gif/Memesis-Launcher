@@ -74,14 +74,15 @@ public final class MemesisClient implements ClientModInitializer {
             }
             wasOnGround = grounded;
 
-            if (haloEnabled && client.player.age % 3 == 0) {
-                double phase = client.player.age * 0.075;
-                for (int i = 0; i < 18; i++) {
-                    double angle = phase + Math.PI * 2.0 * i / 18.0;
-                    double px = client.player.getX() + MathHelper.cos((float) angle) * 0.48;
-                    double pz = client.player.getZ() + MathHelper.sin((float) angle) * 0.48;
-                    double py = client.player.getY() + client.player.getHeight() + 0.16;
-                    client.world.addParticle(ParticleTypes.HAPPY_VILLAGER, px, py, pz, 0.0, 0.012, 0.0);
+            if (haloEnabled && client.player.age % 5 == 0) {
+                double phase = client.player.age * 0.035;
+                double bob = Math.sin(client.player.age * 0.09) * 0.025;
+                for (int i = 0; i < 32; i++) {
+                    double angle = phase + Math.PI * 2.0 * i / 32.0;
+                    double px = client.player.getX() + MathHelper.cos((float) angle) * 0.43;
+                    double pz = client.player.getZ() + MathHelper.sin((float) angle) * 0.43;
+                    double py = client.player.getY() + client.player.getHeight() + 0.22 + bob;
+                    client.world.addParticle(ParticleTypes.END_ROD, px, py, pz, 0.0, 0.0, 0.0);
                 }
             }
             if (trailEnabled && client.player.age % 2 == 0
@@ -95,34 +96,39 @@ public final class MemesisClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || client.options.hudHidden) return;
-            int x = 12, y = 12;
-            if (fpsEnabled) {
-                y = drawHudLine(drawContext, "FPS  " + client.getCurrentFps(), x, y);
-            }
-            if (coordinatesEnabled) {
-                y = drawHudLine(drawContext, String.format("XYZ  %d  %d  %d",
-                        MathHelper.floor(client.player.getX()), MathHelper.floor(client.player.getY()),
-                        MathHelper.floor(client.player.getZ())), x, y);
-            }
-            if (speedEnabled) {
-                double speed = client.player.getVelocity().horizontalLength() * 20.0;
-                y = drawHudLine(drawContext, String.format("SPEED  %.2f m/s", speed), x, y);
-            }
-            if (healthEnabled) {
-                y = drawHudLine(drawContext, String.format("HP  %.1f", client.player.getHealth()), x, y);
-            }
-            if (armorEnabled) {
-                drawHudLine(drawContext, "ARMOR  " + client.player.getArmor(), x, y);
+            java.util.List<String> lines = new java.util.ArrayList<>();
+            if (fpsEnabled) lines.add("FPS   " + client.getCurrentFps());
+            if (coordinatesEnabled) lines.add(String.format("XYZ   %d  %d  %d",
+                    MathHelper.floor(client.player.getX()), MathHelper.floor(client.player.getY()),
+                    MathHelper.floor(client.player.getZ())));
+            if (speedEnabled) lines.add(String.format("SPEED   %.2f m/s",
+                    client.player.getVelocity().horizontalLength() * 20.0));
+            if (healthEnabled) lines.add(String.format("HEALTH   %.1f", client.player.getHealth()));
+            if (armorEnabled) lines.add("ARMOR   " + client.player.getArmor());
+            if (lines.isEmpty()) return;
+            int x = 12, y = 12, panelWidth = 154;
+            for (String line : lines) panelWidth = Math.max(panelWidth, client.textRenderer.getWidth(line) + 26);
+            int panelHeight = 31 + lines.size() * 20;
+            drawRoundedPanel(drawContext, x, y, panelWidth, panelHeight, 10, 0xC90A100C);
+            drawRoundedPanel(drawContext, x, y, 3, panelHeight, 2, 0xFF70FFA0);
+            drawRoundedPanel(drawContext, x + 11, y + 9, 6, 6, 3, 0xFF70FFA0);
+            drawContext.drawTextWithShadow(client.textRenderer, Text.literal("MEMESIS"), x + 24, y + 8, 0xFFE9FFF0);
+            drawContext.drawTextWithShadow(client.textRenderer, Text.literal("LIVE HUD"), x + panelWidth - 48, y + 8, 0xFF91A99A);
+            drawContext.fill(x + 11, y + 24, x + panelWidth - 10, y + 25, 0x553F664D);
+            int lineY = y + 32;
+            for (String line : lines) {
+                drawContext.drawTextWithShadow(client.textRenderer, Text.literal(line), x + 12, lineY, 0xFFD8F5E1);
+                lineY += 20;
             }
         });
     }
 
-    private int drawHudLine(net.minecraft.client.gui.DrawContext context, String value, int x, int y) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        int width = client.textRenderer.getWidth(value) + 22;
-        context.fill(x, y, x + width, y + 26, 0xB80A100C);
-        context.fill(x, y, x + 3, y + 26, 0xFF61F58A);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(value), x + 10, y + 9, 0xFF61F58A);
-        return y + 31;
+    private void drawRoundedPanel(net.minecraft.client.gui.DrawContext context, int x, int y, int width, int height, int radius, int color) {
+        int r = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
+        for (int row = 0; row < height; row++) {
+            int dy = Math.min(row, height - 1 - row), inset = 0;
+            if (dy < r) { double d = r - dy; inset = (int) Math.ceil(r - Math.sqrt(r * r - d * d)); }
+            context.fill(x + inset, y + row, x + width - inset, y + row + 1, color);
+        }
     }
 }
