@@ -40,7 +40,7 @@ public final class MemesisClient implements ClientModInitializer {
 
     private static KeyBinding registerModuleKey(String translationKey) {
         return KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                translationKey, InputUtil.Type.KEYSYM, InputUtil.UNKNOWN_KEY, "category.memesis_client"));
+                translationKey, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "category.memesis_client"));
     }
 
     public static void setFpsBoost(boolean enabled) {
