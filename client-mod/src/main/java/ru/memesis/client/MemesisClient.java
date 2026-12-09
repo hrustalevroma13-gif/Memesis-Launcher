@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -31,6 +32,34 @@ public final class MemesisClient implements ClientModInitializer {
     public static boolean directionEnabled = true;
     public static boolean pingEnabled = true;
     public static float colorBrightness = 1.0f;
+    public static boolean fpsBoostEnabled = false;
+    public static KeyBinding haloToggleKey, trailToggleKey, jumpToggleKey, hitToggleKey, fpsBoostToggleKey;
+    private static boolean savedEntityShadows;
+    private static ParticlesMode savedParticles = ParticlesMode.ALL;
+    private static boolean savedPerformanceOptions = false;
+
+    private static KeyBinding registerModuleKey(String translationKey) {
+        return KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                translationKey, InputUtil.Type.KEYSYM, InputUtil.UNKNOWN_KEY, "category.memesis_client"));
+    }
+
+    public static void setFpsBoost(boolean enabled) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || enabled == fpsBoostEnabled) return;
+        if (enabled) {
+            savedParticles = client.options.getParticles().getValue();
+            savedEntityShadows = client.options.getEntityShadows().getValue();
+            savedPerformanceOptions = true;
+            client.options.getParticles().setValue(ParticlesMode.MINIMAL);
+            client.options.getEntityShadows().setValue(false);
+        } else if (savedPerformanceOptions) {
+            client.options.getParticles().setValue(savedParticles);
+            client.options.getEntityShadows().setValue(savedEntityShadows);
+            savedPerformanceOptions = false;
+        }
+        fpsBoostEnabled = enabled;
+        client.options.write();
+    }
     private KeyBinding openMenuKey;
     private boolean rightShiftWasDown;
     private boolean wasOnGround;
@@ -41,7 +70,12 @@ public final class MemesisClient implements ClientModInitializer {
                 "key.memesis_client.open_menu", InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT, "category.memesis_client"
         ));
-        LOGGER.info("Memesis Visual geometry renderer initialized. Menu key: Right Shift.");
+        haloToggleKey = registerModuleKey("key.memesis_client.toggle_halo");
+        trailToggleKey = registerModuleKey("key.memesis_client.toggle_trail");
+        jumpToggleKey = registerModuleKey("key.memesis_client.toggle_jump");
+        hitToggleKey = registerModuleKey("key.memesis_client.toggle_hit");
+        fpsBoostToggleKey = registerModuleKey("key.memesis_client.toggle_fps_boost");
+        LOGGER.info("Memesis Visual initialized. Menu key: Right Shift.");
         MemesisWorldRenderer.initialize();
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
@@ -64,9 +98,15 @@ public final class MemesisClient implements ClientModInitializer {
             rightShiftWasDown = down;
             if (pressed && client.player != null && client.currentScreen == null) client.setScreen(new MemesisMenuScreen());
 
+            if (haloToggleKey.wasPressed()) haloEnabled = !haloEnabled;
+            if (trailToggleKey.wasPressed()) trailEnabled = !trailEnabled;
+            if (jumpToggleKey.wasPressed()) jumpParticlesEnabled = !jumpParticlesEnabled;
+            if (hitToggleKey.wasPressed()) hitParticlesEnabled = !hitParticlesEnabled;
+            if (fpsBoostToggleKey.wasPressed()) setFpsBoost(!fpsBoostEnabled);
+
             if (client.player == null || client.world == null) return;
             boolean grounded = client.player.isOnGround();
-            if (jumpParticlesEnabled && wasOnGround && !grounded) {
+            if (!fpsBoostEnabled && jumpParticlesEnabled && wasOnGround && !grounded) {
                 for (int i = 0; i < 10; i++) {
                     double angle = Math.PI * 2.0 * i / 10.0;
                     client.world.addParticle(ParticleTypes.HAPPY_VILLAGER,
