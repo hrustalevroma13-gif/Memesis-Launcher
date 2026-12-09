@@ -58,9 +58,9 @@ public final class MemesisWorldRenderer {
             matrices.translate(pos.x - camera.x, pos.y - camera.y + player.getHeight() + 0.20
                     + Math.sin((player.age + tickDelta) * 0.08) * 0.025, pos.z - camera.z);
             float rotation = (player.age + tickDelta) * 0.018f;
-            drawTorus(lines, matrices, 0.43f, 0.035f, 64, 8, rotation, 0, 0xFF72FF9C);
-            drawTorus(lines, matrices, 0.43f, 0.012f, 64, 6, -rotation * 1.35f, 0.035f, 0xFFB4FFC9);
-            drawRingSpokes(lines, matrices, 0.43f, 0.055f, 16, rotation, 0xFF4CDB7C);
+            drawTorus(lines, matrices, 0.43f, 0.035f, 64, 8, rotation, 0, withBrightness(0xFF72FF9C));
+            drawTorus(lines, matrices, 0.43f, 0.012f, 64, 6, -rotation * 1.35f, 0.035f, withBrightness(0xFFB4FFC9));
+            drawRingSpokes(lines, matrices, 0.43f, 0.055f, 16, rotation, withBrightness(0xFF4CDB7C));
             matrices.pop();
         }
 
@@ -69,7 +69,7 @@ public final class MemesisWorldRenderer {
             for (Vec3d point : TRAIL) {
                 float fade = 1.0f - index / 19.0f;
                 int alpha = Math.max(25, Math.min(210, (int)(fade * 185)));
-                int color = (alpha << 24) | 0x55FF88;
+                int color = withBrightness((alpha << 24) | 0x55FF88);
                 matrices.push();
                 matrices.translate(point.x - camera.x, point.y - camera.y + 0.035 + index * 0.0015,
                         point.z - camera.z);
@@ -81,6 +81,15 @@ public final class MemesisWorldRenderer {
             }
         }
         matrices.pop();
+    }
+
+    private static int withBrightness(int color) {
+        float brightness = Math.max(0.15f, Math.min(1.0f, MemesisClient.colorBrightness));
+        int alpha = (color >>> 24) & 255;
+        int red = Math.min(255, Math.round(((color >>> 16) & 255) * brightness));
+        int green = Math.min(255, Math.round(((color >>> 8) & 255) * brightness));
+        int blue = Math.min(255, Math.round((color & 255) * brightness));
+        return (alpha << 24) | (red << 16) | (green << 8) | blue;
     }
 
     private static void drawTorus(VertexConsumer out, MatrixStack matrices, float majorRadius,
