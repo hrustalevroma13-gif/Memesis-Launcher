@@ -21,9 +21,16 @@ public final class MemesisMenuScreen extends Screen {
     private int top(){return (this.height-ph())/2;}
     private int side(){return 178;}
     private boolean inside(double mx,double my,int x,int y,int w,int h){return mx>=x&&mx<x+w&&my>=y&&my<y+h;}
+    // Draw rounded panels with a few fill calls, not one call per pixel row.
     private void round(DrawContext c,int x,int y,int w,int h,int r,int color){
-        if(w<=0||h<=0)return; int radius=Math.max(0,Math.min(r,Math.min(w,h)/2));
-        for(int row=0;row<h;row++){int dy=Math.min(row,h-1-row),inset=0;if(dy<radius){double d=radius-dy;inset=(int)Math.ceil(radius-Math.sqrt(radius*radius-d*d));}c.fill(x+inset,y+row,x+w-inset,y+row+1,color);}
+        if(w<=0||h<=0)return;
+        int radius=Math.max(0,Math.min(Math.min(r,7),Math.min(w,h)/2));
+        if(radius==0){c.fill(x,y,x+w,y+h,color);return;}
+        int inset=Math.max(1,radius), band=Math.max(1,radius/2);
+        c.fill(x+inset,y,x+w-inset,y+band,color);
+        if(h>band*2)c.fill(x+inset,y+band,x+w-inset,y+h-band,color);
+        if(h>band)c.fill(x,y+band,x+w,y+Math.min(h,band*2),color);
+        c.fill(x+inset,y+Math.max(0,h-band),x+w-inset,y+h,color);
     }
     private void logo(DrawContext c,int x,int y){
         round(c,x,y,42,42,14,0xFF102B1A);round(c,x+3,y+3,36,36,12,0xFF183D25);
