@@ -30,6 +30,7 @@ public final class MemesisClient implements ClientModInitializer {
     public static boolean armorEnabled = false;
     public static boolean directionEnabled = true;
     public static boolean pingEnabled = true;
+    public static float colorBrightness = 1.0f;
     private KeyBinding openMenuKey;
     private boolean rightShiftWasDown;
     private boolean wasOnGround;
