@@ -45,7 +45,7 @@ public final class MemesisMenuScreen extends Screen {
         round(c, x + 17, y + 16, 36, 36, 12, DARK_GREEN);
         c.drawCenteredTextWithShadow(textRenderer, Text.literal("M"), x + 35, y + 28, GREEN);
         c.drawText(textRenderer, Text.literal("MEMESIS"), x + 62, y + 19, WHITE, false);
-        c.drawText(textRenderer, Text.literal("CLIENT  /  1.4"), x + 62, y + 34, MUTED, false);
+        c.drawText(textRenderer, Text.literal("CLIENT  /  1.5"), x + 62, y + 34, MUTED, false);
         round(c, x + 18, y + 63, sw - 36, 1, 1, LINE);
 
         String[] names = {"ГЛАВНАЯ", "ВИЗУАЛЫ", "HUD", "НАСТРОЙКИ"};
@@ -96,17 +96,20 @@ public final class MemesisMenuScreen extends Screen {
     }
 
     private void drawVisuals(DrawContext c, int x, int y, int w) {
-        c.drawText(textRenderer, Text.literal("Клиентские эффекты — видны только на твоём экране."), x, y, MUTED, false);
-        toggle(c, x, y + 32, w, "Нимб над головой", "Кольцо зелёных частиц вокруг персонажа", MemesisClient.haloEnabled);
-        toggle(c, x, y + 102, w, "Частицы попадания", "Зелёные и светлые частицы при ударе", MemesisClient.hitParticlesEnabled);
+        c.drawText(textRenderer, Text.literal("Косметические эффекты персонажа"), x, y, MUTED, false);
+        toggle(c, x, y + 28, w, "Нимб над головой", "Кольцо зелёных частиц вокруг персонажа", MemesisClient.haloEnabled);
+        toggle(c, x, y + 92, w, "Частицы попадания", "Вспышка частиц при твоём ударе", MemesisClient.hitParticlesEnabled);
+        toggle(c, x, y + 156, w, "След движения", "Светящийся след при ходьбе и беге", MemesisClient.trailEnabled);
+        toggle(c, x, y + 220, w, "Частицы прыжка", "Кольцо частиц при отрыве от земли", MemesisClient.jumpParticlesEnabled);
     }
 
     private void drawHud(DrawContext c, int x, int y, int w) {
-        c.drawText(textRenderer, Text.literal("Элементы игрового интерфейса."), x, y, MUTED, false);
-        toggle(c, x, y + 32, w, "FPS-счётчик", "Компактная зелёная панель в углу экрана", MemesisClient.fpsEnabled);
-        round(c, x, y + 112, w, 70, 14, CARD);
-        c.drawText(textRenderer, Text.literal("ПРЕДПРОСМОТР"), x + 16, y + 126, GREEN, false);
-        c.drawText(textRenderer, Text.literal("FPS  144"), x + 16, y + 148, WHITE, false);
+        c.drawText(textRenderer, Text.literal("Выбери показатели, которые будут на экране."), x, y, MUTED, false);
+        toggle(c, x, y + 28, w, "FPS-счётчик", "Текущая частота кадров", MemesisClient.fpsEnabled);
+        toggle(c, x, y + 92, w, "Координаты", "Позиция игрока X / Y / Z", MemesisClient.coordinatesEnabled);
+        toggle(c, x, y + 156, w, "Скорость", "Скорость перемещения в м/с", MemesisClient.speedEnabled);
+        toggle(c, x, y + 220, w, "Здоровье", "Текущие очки здоровья", MemesisClient.healthEnabled);
+        toggle(c, x, y + 284, w, "Броня", "Уровень защиты персонажа", MemesisClient.armorEnabled);
     }
 
     private void drawSettings(DrawContext c, int x, int y, int w) {
@@ -141,11 +144,17 @@ public final class MemesisMenuScreen extends Screen {
         }
         int cx = x + sw + 30, cw = x + w - 28 - cx;
         if (tab == 1) {
-            if (inside(mx, my, cx, y + 118, cw, 58)) { MemesisClient.haloEnabled = !MemesisClient.haloEnabled; return true; }
-            if (inside(mx, my, cx, y + 188, cw, 58)) { MemesisClient.hitParticlesEnabled = !MemesisClient.hitParticlesEnabled; return true; }
+            if (inside(mx, my, cx, y + 114, cw, 58)) { MemesisClient.haloEnabled = !MemesisClient.haloEnabled; return true; }
+            if (inside(mx, my, cx, y + 178, cw, 58)) { MemesisClient.hitParticlesEnabled = !MemesisClient.hitParticlesEnabled; return true; }
+            if (inside(mx, my, cx, y + 242, cw, 58)) { MemesisClient.trailEnabled = !MemesisClient.trailEnabled; return true; }
+            if (inside(mx, my, cx, y + 306, cw, 58)) { MemesisClient.jumpParticlesEnabled = !MemesisClient.jumpParticlesEnabled; return true; }
         }
-        if (tab == 2 && inside(mx, my, cx, y + 118, cw, 58)) {
-            MemesisClient.fpsEnabled = !MemesisClient.fpsEnabled; return true;
+        if (tab == 2) {
+            if (inside(mx, my, cx, y + 114, cw, 58)) { MemesisClient.fpsEnabled = !MemesisClient.fpsEnabled; return true; }
+            if (inside(mx, my, cx, y + 178, cw, 58)) { MemesisClient.coordinatesEnabled = !MemesisClient.coordinatesEnabled; return true; }
+            if (inside(mx, my, cx, y + 242, cw, 58)) { MemesisClient.speedEnabled = !MemesisClient.speedEnabled; return true; }
+            if (inside(mx, my, cx, y + 306, cw, 58)) { MemesisClient.healthEnabled = !MemesisClient.healthEnabled; return true; }
+            if (inside(mx, my, cx, y + 370, cw, 58)) { MemesisClient.armorEnabled = !MemesisClient.armorEnabled; return true; }
         }
         int closeX = x + w - 28 - 112, closeY = y + ph() - 46;
         if (inside(mx, my, closeX, closeY, 112, 30)) { close(); return true; }
