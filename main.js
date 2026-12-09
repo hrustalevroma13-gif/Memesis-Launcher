@@ -210,7 +210,6 @@ ipcMain.handle('memesis:launch-game', async () => {
     const bundledJavaPath = path.join(process.resourcesPath, 'jre', 'bin', 'java.exe');
     const javaPath = fs.existsSync(bundledJavaPath) ? bundledJavaPath : 'java';
 
-    const gameRoot = path.join(app.getPath('appData'), '.memesis', 'memesis-1-21-1-fabric');
     // Adapt the Java heap to the PC's physical RAM instead of always reserving 4 GB.
     const totalMemoryMb = Math.floor(os.totalmem() / (1024 * 1024));
     const maxMemoryMb = Math.min(4096, Math.max(1536, Math.floor((totalMemoryMb * 0.375) / 512) * 512));
@@ -230,6 +229,8 @@ ipcMain.handle('memesis:launch-game', async () => {
       },
       java: { install: 'manual', absolutePath: javaPath },
       memory: { min: 1024, max: maxMemoryMb },
+      // Keep locally installed mods; EML's default cleaner can remove files absent from a manifest.
+      cleaning: { enabled: false },
       window: { width: 1280, height: 720, fullscreen: false }
     });
 
@@ -264,7 +265,9 @@ ipcMain.handle('memesis:launch-game', async () => {
       sendStatus('Minecraft завершился с ошибкой. Проверь журналы игры.', 'error');
     });
 
-    await installMemesisClient(gameRoot);
+    // Use EML's resolved profile directory so the mod is installed in the exact instance being launched.
+    sendStatus(`Папка игрового профиля: ${launcher.config.root}`);
+    await installMemesisClient(launcher.config.root);
 
     launcher.launch().catch(error => {
       isLaunching = false;
