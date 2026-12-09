@@ -105,6 +105,16 @@ function createWindow() {
   mainWindow.loadFile('index.html');
 }
 
+ipcMain.handle('memesis:get-install-log', async () => {
+  try {
+    const logPath = getInstallLogPath();
+    const content = await fs.promises.readFile(logPath, 'utf8').catch(() => 'Журнал пока пуст. Запусти Minecraft через лаунчер, чтобы записать ход установки.');
+    return { success: true, path: logPath, content };
+  } catch (error) {
+    return { success: false, error: error.message || 'Не удалось прочитать журнал.' };
+  }
+});
+
 ipcMain.handle('memesis:login-microsoft', async () => {
   if (accountType === 'microsoft' && account) {
     return { success: true, name: account.name || 'Microsoft аккаунт' };
@@ -255,6 +265,7 @@ ipcMain.handle('memesis:launch-game', async () => {
 });
 
 app.whenReady().then(() => {
+  writeInstallLog('Лаунчер запущен. Журнал установки активен.', 'info');
   createWindow();
 
   app.on('activate', () => {
