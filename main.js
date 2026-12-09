@@ -210,13 +210,13 @@ ipcMain.handle('memesis:launch-game', async () => {
     const bundledJavaPath = path.join(process.resourcesPath, 'jre', 'bin', 'java.exe');
     const javaPath = fs.existsSync(bundledJavaPath) ? bundledJavaPath : 'java';
 
-    const gameRoot = path.join(app.getPath('appData'), 'Memesis', 'Memesis 1.21.1 Fabric');
+    const gameRoot = path.join(app.getPath('appData'), '.memesis', 'memesis-1-21-1-fabric');
     // Adapt the Java heap to the PC's physical RAM instead of always reserving 4 GB.
     const totalMemoryMb = Math.floor(os.totalmem() / (1024 * 1024));
     const maxMemoryMb = Math.min(4096, Math.max(1536, Math.floor((totalMemoryMb * 0.375) / 512) * 512));
 
     const launcher = new EMLLib.Launcher({
-      root: gameRoot,
+      root: 'memesis',
       account,
       profile: {
         slug: 'memesis-1-21-1-fabric',
