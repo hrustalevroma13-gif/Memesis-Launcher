@@ -6,10 +6,11 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public final class MemesisMenuScreen extends Screen {
-    private static final int PANEL = 0xF20B100D;
-    private static final int PANEL_EDGE = 0xFF263B2C;
-    private static final int GREEN = 0xFF70C98A;
-    private static final int MUTED = 0xFF9AA99E;
+    private static final int PANEL = 0xFF080D0A;
+    private static final int EDGE = 0xFF39D353;
+    private static final int GREEN = 0xFF70FF91;
+    private static final int WHITE = 0xFFF2FFF5;
+    private static final int MUTED = 0xFFB8CDBE;
 
     public MemesisMenuScreen() {
         super(Text.literal("Memesis Client"));
@@ -17,33 +18,41 @@ public final class MemesisMenuScreen extends Screen {
 
     @Override
     protected void init() {
-        int panelWidth = Math.min(430, this.width - 32);
+        int panelWidth = Math.min(600, this.width - 32);
         int left = (this.width - panelWidth) / 2;
-        int top = Math.max(28, (this.height - 300) / 2);
-        addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), button -> this.client.setScreen(null))
-                .dimensions(left + panelWidth - 104, top + 258, 88, 24)
+        int top = (this.height - 360) / 2;
+        addDrawableChild(ButtonWidget.builder(Text.literal("ЗАКРЫТЬ"), button -> this.client.setScreen(null))
+                .dimensions(left + panelWidth - 142, top + 310, 118, 30)
                 .build());
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Keep the world visible but remove Minecraft's heavy menu blur.
-        context.fill(0, 0, this.width, this.height, 0x80000000);
-        int panelWidth = Math.min(430, this.width - 32);
-        int panelHeight = 300;
+        // Clear, sharp world background: dark overlay only, no blur.
+        context.fill(0, 0, this.width, this.height, 0x99000000);
+        int panelWidth = Math.min(600, this.width - 32);
+        int panelHeight = 360;
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
 
-        context.fill(left - 1, top - 1, left + panelWidth + 1, top + panelHeight + 1, PANEL_EDGE);
+        context.fill(left - 2, top - 2, left + panelWidth + 2, top + panelHeight + 2, EDGE);
         context.fill(left, top, left + panelWidth, top + panelHeight, PANEL);
-        context.fill(left, top, left + panelWidth, top + 3, GREEN);
-        context.drawTextWithShadow(this.textRenderer, Text.literal("MEMESIS"), left + 22, top + 20, GREEN);
-        context.drawTextWithShadow(this.textRenderer, Text.literal("CLIENT  /  STEALTH"), left + 22, top + 39, MUTED);
-        context.fill(left + 22, top + 61, left + panelWidth - 22, top + 62, PANEL_EDGE);
-        context.drawTextWithShadow(this.textRenderer, Text.literal("Панель Memesis Client"), left + 22, top + 82, 0xFFE7EEE9);
-        context.drawTextWithShadow(this.textRenderer, Text.literal("Меню открывается клавишей Right Shift"), left + 22, top + 103, MUTED);
-        context.drawTextWithShadow(this.textRenderer, Text.literal("Основа готова. Функции будут добавляться"), left + 22, top + 132, MUTED);
-        context.drawTextWithShadow(this.textRenderer, Text.literal("по категориям без обхода античита."), left + 22, top + 151, MUTED);
+        context.fill(left, top, left + panelWidth, top + 5, GREEN);
+
+        context.getMatrices().push();
+        context.getMatrices().translate(left + 28, top + 25, 0);
+        context.getMatrices().scale(1.7f, 1.7f, 1.0f);
+        context.drawText(this.textRenderer, Text.literal("MEMESIS"), 0, 0, GREEN, false);
+        context.getMatrices().pop();
+
+        context.drawText(this.textRenderer, Text.literal("CLIENT  /  BLACK • GREEN EDITION"), left + 29, top + 66, MUTED, false);
+        context.fill(left + 28, top + 91, left + panelWidth - 28, top + 93, EDGE);
+        context.drawText(this.textRenderer, Text.literal("ПАНЕЛЬ УПРАВЛЕНИЯ"), left + 29, top + 117, WHITE, false);
+        context.drawText(this.textRenderer, Text.literal("Меню успешно открыто клавишей RIGHT SHIFT."), left + 29, top + 145, MUTED, false);
+        context.drawText(this.textRenderer, Text.literal("Здесь будут собраны настройки и визуальные функции клиента."), left + 29, top + 174, MUTED, false);
+        context.fill(left + 28, top + 215, left + panelWidth - 28, top + 216, 0xFF263B2C);
+        context.drawText(this.textRenderer, Text.literal("СТАТУС"), left + 29, top + 239, GREEN, false);
+        context.drawText(this.textRenderer, Text.literal("Клиент активен  •  Minecraft 1.21.1  •  Fabric"), left + 29, top + 264, WHITE, false);
         super.render(context, mouseX, mouseY, delta);
     }
 
